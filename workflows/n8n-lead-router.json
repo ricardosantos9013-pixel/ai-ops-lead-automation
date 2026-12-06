@@ -1,0 +1,107 @@
+{
+  "name": "AI Ops Lead Routing & Deduplication",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webflow-lead-intake",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "name": "Webflow Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.yourdomain.com/webhook/webflow-lead",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "name", "value": "={{$json.body.name}}" },
+            { "name": "email", "value": "={{$json.body.email}}" },
+            { "name": "company", "value": "={{$json.body.company}}" },
+            { "name": "message", "value": "={{$json.body.message}}" },
+            { "name": "source", "value": "Webflow" }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Validate, Deduplicate & Classify (Claude AI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.status}}",
+              "operation": "equals",
+              "value2": "duplicate_skipped"
+            }
+          ]
+        }
+      },
+      "name": "Is Duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.record.analysis.requires_human_review}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Requires Human Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [940, 420]
+    }
+  ],
+  "connections": {
+    "Webflow Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate, Deduplicate & Classify (Claude AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate, Deduplicate & Classify (Claude AI)": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Requires Human Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
