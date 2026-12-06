@@ -1,0 +1,14 @@
+{
+  "name": "ai-ops-lead-automation",
+  "version": "1.0.0",
+  "description": "AI Operations pipeline with deduplication, Claude AI classification, and error recovery",
+  "main": "src/processor.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/processor.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.0",
+    "express": "^4.19.2"
+  }
+}
